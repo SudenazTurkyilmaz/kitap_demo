@@ -1,0 +1,6 @@
+@KitapTakipBackend_HostAddress = http://localhost:5062
+
+GET {{KitapTakipBackend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

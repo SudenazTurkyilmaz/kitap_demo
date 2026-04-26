@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KitapTakipBackend", "KitapTakipBackend.csproj", "{6EEFCAC9-2303-A9BE-09CB-74A43AE3CEF3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6EEFCAC9-2303-A9BE-09CB-74A43AE3CEF3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6EEFCAC9-2303-A9BE-09CB-74A43AE3CEF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6EEFCAC9-2303-A9BE-09CB-74A43AE3CEF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6EEFCAC9-2303-A9BE-09CB-74A43AE3CEF3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0E24F329-B381-49BA-BBFF-6BAC5FD28CFC}
+	EndGlobalSection
+EndGlobal
