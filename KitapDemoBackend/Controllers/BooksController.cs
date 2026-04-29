@@ -102,4 +102,13 @@ public class BooksController : ControllerBase
         var monthlyStats = await _service.GetMonthlyPurchaseStatsForUserAsync(userId, requestedYear);
         return Ok(new { year = requestedYear, monthlyStats });
     }
+
+    [HttpGet("admin-stats")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> GetAdminStats([FromQuery] int? year)
+    {
+        var requestedYear = year ?? DateTime.UtcNow.Year;
+        var monthlyStats = await _service.GetMonthlyPurchaseStatsAsync(requestedYear);
+        return Ok(new { year = requestedYear, monthlyStats });
+    }
 }

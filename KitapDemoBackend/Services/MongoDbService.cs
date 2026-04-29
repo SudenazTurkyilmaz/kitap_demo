@@ -48,7 +48,7 @@ public class MongoDbService
     {
         await _books.DeleteOneAsync(b => b.Id == id);
     }
-
+    // Satın alma işlemi
     public async Task<(bool success, string message)> PurchaseBooksAsync(
         string userId,
         string userEmail,
@@ -103,7 +103,7 @@ public class MongoDbService
 
         return (true, "Satın alma başarılı.");
     }
-
+    // Kullanıcının aylık satış ve gelir istatistikleri
     public async Task<List<object>> GetMonthlyPurchaseStatsForUserAsync(string userId, int year)
     {
         var start = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -130,11 +130,38 @@ public class MongoDbService
         return monthly;
     }
 
+    // Admin için aylık satış ve gelir istatistikleri
+    public async Task<List<object>> GetMonthlyPurchaseStatsAsync(int year)
+    {
+        var start = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end = start.AddYears(1);
+
+        var purchases = await _purchases
+            .Find(p => p.PurchasedAtUtc >= start && p.PurchasedAtUtc < end)
+            .ToListAsync();
+
+        var monthly = Enumerable.Range(1, 12)
+            .Select(month =>
+            {
+                var monthItems = purchases.Where(p => p.PurchasedAtUtc.Month == month);
+                return new
+                {
+                    month,
+                    salesCount = monthItems.Sum(p => p.Quantity),
+                    revenue = monthItems.Sum(p => p.TotalPrice)
+                };
+            })
+            .Cast<object>()
+            .ToList();
+
+        return monthly;
+    }
+    // Hatalı kitap ve yazar isimleri
     private static readonly HashSet<string> InvalidKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "test", "test1", "test2", "test123", "deneme", "abc", "qwe", "xxx"
+        "test", "test1", "test2", "test3", "deneme", "abc", "qwe", "xxx","demo","deneme1","deneme2","deneme3"
     };
-
+    // Hatalı kitap ve yazar isimleri kontrolü
     private static bool LooksMeaninglessName(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -145,17 +172,15 @@ public class MongoDbService
         if (InvalidKeywords.Contains(normalized))
             return true;
 
-        // Çok kısa, sadece rakam içeren veya tek karakter tekrarı olan adları da saçma kabul et.
+        // Çok kısa veya tek karakter tekrarı olan adları saçma kabul et.
         if (normalized.Length <= 2)
-            return true;
-        if (Regex.IsMatch(normalized, @"^\d+$"))
             return true;
         if (Regex.IsMatch(normalized, @"^(.)\1{2,}$"))
             return true;
 
         return false;
     }
-
+    // Hatalı kitap ve yazar isimleri kontrolü
     private static bool HasInvalidBookOrAuthorNaming(Book book)
     {
         return LooksMeaninglessName(book.Title)
@@ -163,7 +188,7 @@ public class MongoDbService
             || book.Price == 0
             || book.Stock == 0;
     }
-
+    // Hatalı kitap ve yazar isimleri temizleme ve demo kitapları ekleme
     public async Task<(int removedInvalidCount, int addedMissingDemoCount)> QualityResetAsync()
     {
         var allBooks = await GetAllBooksAsync();
@@ -184,7 +209,7 @@ public class MongoDbService
             new() { Title = "Saatleri Ayarlama Enstitüsü", Author = "Ahmet Hamdi Tanpınar", Category = "Roman", Price = 185, Stock = 12, CoverImage = "https://covers.openlibrary.org/b/isbn/9754702220-M.jpg" },
             new() { Title = "Benim Adım Kırmızı", Author = "Orhan Pamuk", Category = "Roman", Price = 210, Stock = 8, CoverImage = "https://covers.openlibrary.org/b/isbn/9754707117-M.jpg" },
             new() { Title = "Kürk Mantolu Madonna", Author = "Sabahattin Ali", Category = "Roman", Price = 145, Stock = 15, CoverImage = "https://covers.openlibrary.org/b/isbn/9753638022-M.jpg" },
-            new() { Title = "Tutunamayanlar", Author = "Oğuz Atay", Category = "Modern Roman", Price = 275, Stock = 6, CoverImage = "https://covers.openlibrary.org/b/isbn/9754700112-M.jpg" }
+            new() { Title = "Tutunamayanlar", Author = "Oğuz Atay", Category = "Roman", Price = 275, Stock = 6, CoverImage = "https://covers.openlibrary.org/b/isbn/9754700112-M.jpg" }
         };
 
         var remainingBooks = await GetAllBooksAsync();
@@ -211,8 +236,38 @@ public class MongoDbService
     }
 
     // E-posta ile kullanıcı getir
-    public async Task<User> GetUserByEmailAsync(string email)
+    public async Task<User?> GetUserByEmailAsync(string email)
     {
-        return await _users.Find(u => u.Email == email).FirstOrDefaultAsync();
+        if (string.IsNullOrWhiteSpace(email))
+            return null;
+
+        var normalizedEmail = Regex.Escape(email.Trim());
+        var filter = Builders<User>.Filter.Regex(
+            u => u.Email,
+            new MongoDB.Bson.BsonRegularExpression($"^{normalizedEmail}$", "i"));
+
+        return await _users.Find(filter).FirstOrDefaultAsync();
+    }
+
+    public async Task<User?> GetUserByUsernameAsync(string username)
+    {
+        if (string.IsNullOrWhiteSpace(username))
+            return null;
+
+        var normalizedUsername = Regex.Escape(username.Trim());
+        var filter = Builders<User>.Filter.Regex(
+            u => u.Username,
+            new MongoDB.Bson.BsonRegularExpression($"^{normalizedUsername}$", "i"));
+
+        return await _users.Find(filter).FirstOrDefaultAsync();
+    }
+
+    public async Task UpdateUserPasswordHashAsync(string userId, string newPasswordHash)
+    {
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(newPasswordHash))
+            return;
+
+        var update = Builders<User>.Update.Set(u => u.PasswordHash, newPasswordHash);
+        await _users.UpdateOneAsync(u => u.Id == userId, update);
     }
 }

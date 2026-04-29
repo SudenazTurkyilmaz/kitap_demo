@@ -1,0 +1,12 @@
+{
+  "name": "kitap-demo-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "dotnet run --project \"KitapDemoBackend/KitapTakipBackend.csproj\"",
+    "dev:frontend": "npm run dev --prefix \"KitapDemoFrontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

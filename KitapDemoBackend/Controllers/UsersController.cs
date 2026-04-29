@@ -23,6 +23,12 @@ public class UsersController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+
+        user.Email = user.Email.Trim().ToLowerInvariant();
+        user.Username = string.IsNullOrWhiteSpace(user.Username)
+            ? user.Email
+            : user.Username.Trim();
+
         var existingUser = await _service.GetUserByEmailAsync(user.Email);
         if (existingUser != null)
             return BadRequest(new { message = "Bu e-posta ile kayıtlı kullanıcı var." });
@@ -38,8 +44,31 @@ public class UsersController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
-        var user = await _service.GetUserByEmailAsync(loginUser.Email);
-        if (user == null || !BCrypt.Net.BCrypt.Verify(loginUser.Password, user.PasswordHash))
+
+        var loginIdentifier = loginUser.Email?.Trim();
+        if (string.IsNullOrWhiteSpace(loginIdentifier) || string.IsNullOrWhiteSpace(loginUser.Password))
+            return BadRequest(new { message = "E-posta/kullanıcı adı ve şifre zorunludur." });
+
+        var user = await _service.GetUserByEmailAsync(loginIdentifier)
+                   ?? await _service.GetUserByUsernameAsync(loginIdentifier);
+
+        if (user == null)
+            return Unauthorized(new { message = "E-posta veya şifre hatalı." });
+
+        var passwordValid = BCrypt.Net.BCrypt.Verify(loginUser.Password, user.PasswordHash);
+
+        // Eski verilerde hash yerine düz şifre tutulduysa ilk girişte düzelt.
+        if (!passwordValid && string.Equals(user.PasswordHash, loginUser.Password, StringComparison.Ordinal))
+        {
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(loginUser.Password);
+            if (!string.IsNullOrWhiteSpace(user.Id))
+            {
+                await _service.UpdateUserPasswordHashAsync(user.Id, user.PasswordHash);
+            }
+            passwordValid = true;
+        }
+
+        if (!passwordValid)
             return Unauthorized(new { message = "E-posta veya şifre hatalı." });
 
         var token = _jwtService.GenerateToken(user);

@@ -70,7 +70,7 @@ Not: Yeni kayıt olan kullanıcı varsayılan olarak `user` rolüyle açılır.
 
 ### Hazır Admin Hesabı
 
-- E-posta: `sude@test.com`
+- E-posta: `admin@test.com`
 - Şifre: `1234`
 
 ## 5) Admin Reset Ne Yapar?

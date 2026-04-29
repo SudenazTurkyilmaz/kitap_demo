@@ -148,3 +148,4 @@ C:\Users\Sudenaz Türkyılmaz\OneDrive\kitap_demo\KitapDemoBackend\obj\Debug\net
 C:\Users\Sudenaz Türkyılmaz\OneDrive\kitap_demo\KitapDemoBackend\obj\Debug\net9.0\KitapTakipBackend.pdb
 C:\Users\Sudenaz Türkyılmaz\OneDrive\kitap_demo\KitapDemoBackend\obj\Debug\net9.0\KitapTakipBackend.genruntimeconfig.cache
 C:\Users\Sudenaz Türkyılmaz\OneDrive\kitap_demo\KitapDemoBackend\obj\Debug\net9.0\ref\KitapTakipBackend.dll
+C:\Users\Sudenaz Türkyılmaz\OneDrive\kitap_demo\KitapDemoBackend\obj\Debug\net9.0\KitapTakipBackend.sourcelink.json
